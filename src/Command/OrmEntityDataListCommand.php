@@ -20,8 +20,9 @@ class OrmEntityDataListCommand extends EntityDataListCommand
     protected function isDoctrineEntity(string $className): bool
     {
         $metadataFactory = $this->entityManager->getMetadataFactory();
+        $isTransient = $metadataFactory->isTransient($className);
 
-        if ($metadataFactory->isTransient($className)) {
+        if ($isTransient) {
             return false;
         }
 
@@ -51,7 +52,8 @@ class OrmEntityDataListCommand extends EntityDataListCommand
             ->setFirstResult($offset);
 
         foreach ($metadata->getIdentifierFieldNames() as $identifier) {
-            if ($metadata->hasField($identifier)) {
+            $hasField = $metadata->hasField($identifier);
+            if ($hasField) {
                 $queryBuilder->addOrderBy('e.' . $identifier, 'ASC');
             }
         }

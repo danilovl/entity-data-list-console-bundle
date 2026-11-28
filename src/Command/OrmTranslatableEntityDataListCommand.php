@@ -46,8 +46,9 @@ abstract class OrmTranslatableEntityDataListCommand extends OrmEntityDataListCom
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $serviceId = $this->getTranslatableListenerServiceId();
+        $has = $this->container->has($serviceId);
 
-        if (!$this->container->has($serviceId)) {
+        if (!$has) {
             $message = sprintf(
                 'Service "%s" not found. Make sure "gedmo/doctrine-extensions" is installed, the translatable listener is registered as a public service, or override "%s::getTranslatableListenerServiceId()".',
                 $serviceId,

@@ -86,13 +86,16 @@ abstract class EntityDataListCommand extends Command
         $associationsIgnore = (bool) $associationsIgnore;
 
         if (!class_exists($className)) {
-            $this->io->error(sprintf('Entity class "%s" does not exist.', $className));
+            $message = sprintf('Entity class "%s" does not exist.', $className);
+            $this->io->error($message);
 
             return Command::FAILURE;
         }
+        $isDoctrineEntity = $this->isDoctrineEntity($className);
 
-        if (!$this->isDoctrineEntity($className)) {
-            $this->io->error(sprintf('Entity class "%s" is not a Doctrine entity.', $className));
+        if (!$isDoctrineEntity) {
+            $message = sprintf('Entity class "%s" is not a Doctrine entity.', $className);
+            $this->io->error($message);
 
             return Command::FAILURE;
         }
@@ -186,10 +189,12 @@ abstract class EntityDataListCommand extends Command
         }
 
         foreach ($fields as $field) {
-            if ($metadata->hasField($field)) {
+            $hasField = $metadata->hasField($field);
+            $hasAssociation = $metadata->hasAssociation($field);
+            if ($hasField) {
                 $value = $metadata->getFieldValue($entity, $field);
                 $row[] = $this->formatValue($value);
-            } elseif (!$ignoreAssociations && $metadata->hasAssociation($field)) {
+            } elseif (!$ignoreAssociations && $hasAssociation) {
                 $related = $metadata->getFieldValue($entity, $field);
                 $row[] = $this->processAssociations($related, $associationsLimit);
             } else {
@@ -211,8 +216,9 @@ abstract class EntityDataListCommand extends Command
 
             /** @var array<object> $related */
             $related = array_slice($related, 0, $associationsLimit);
+            $mapped = array_map(fn (object $item): string => $this->processAssociation($item), $related);
 
-            return implode(', ', array_map(fn (object $item): string => $this->processAssociation($item), $related));
+            return implode(', ', $mapped);
         }
 
         return $this->processAssociation($related);

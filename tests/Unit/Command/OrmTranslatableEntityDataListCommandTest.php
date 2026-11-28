@@ -39,8 +39,9 @@ class OrmTranslatableEntityDataListCommandTest extends TestCase
         $exitCode = $commandTester->execute(['entity' => 'App\\Entity\\User']);
 
         $this->assertEquals(Command::FAILURE, $exitCode);
+        $message = sprintf('must be an instance of "%s", "stdClass" given.', TranslatableListener::class);
         $this->assertStringContainsString(
-            sprintf('must be an instance of "%s", "stdClass" given.', TranslatableListener::class),
+            $message,
             (string) preg_replace('~\s+~', ' ', $commandTester->getDisplay())
         );
     }

@@ -155,15 +155,6 @@ class OrmEntityDataListCommandTest extends TestCase
         );
     }
 
-    public static function provideInvalidOptionValueCases(): Generator
-    {
-        yield 'limit not a number' => ['--limit', 'abc', 'Option "--limit" must be an integer greater than or equal to 1, "abc" given.'];
-        yield 'limit zero' => ['--limit', '0', 'Option "--limit" must be an integer greater than or equal to 1, "0" given.'];
-        yield 'limit float' => ['--limit', '1.5', 'Option "--limit" must be an integer greater than or equal to 1, "1.5" given.'];
-        yield 'offset negative' => ['--offset', '-1', 'Option "--offset" must be an integer greater than or equal to 0, "-1" given.'];
-        yield 'associations limit not a number' => ['--associations-limit', 'x', 'Option "--associations-limit" must be an integer greater than or equal to 0, "x" given.'];
-    }
-
     public function testLimitOptionRequiresValue(): void
     {
         $application = new Application;
@@ -201,8 +192,8 @@ class OrmEntityDataListCommandTest extends TestCase
         );
     }
 
-    #[DataProvider('provideNotQueryableMetadataIsNotDoctrineEntityCases')]
-    public function testNotQueryableMetadataIsNotDoctrineEntity(string $property): void
+    #[DataProvider('provideNonEntityMetadataNotQueryableCases')]
+    public function testNonEntityMetadataNotQueryable(string $property): void
     {
         $metadata = $this->createStub(ClassMetadata::class);
         $metadata->{$property} = true;
@@ -220,12 +211,6 @@ class OrmEntityDataListCommandTest extends TestCase
 
         $this->assertEquals(Command::FAILURE, $exitCode);
         $this->assertStringContainsString('is not a Doctrine entity.', $commandTester->getDisplay());
-    }
-
-    public static function provideNotQueryableMetadataIsNotDoctrineEntityCases(): Generator
-    {
-        yield 'mapped superclass' => ['isMappedSuperclass'];
-        yield 'embeddable' => ['isEmbeddedClass'];
     }
 
     public function testResultOrderedByIdentifier(): void
@@ -268,6 +253,21 @@ class OrmEntityDataListCommandTest extends TestCase
         $exitCode = $commandTester->execute(['entity' => UserMock::class]);
 
         $this->assertEquals(Command::SUCCESS, $exitCode);
+    }
+
+    public static function provideInvalidOptionValueCases(): Generator
+    {
+        yield 'limit not a number' => ['--limit', 'abc', 'Option "--limit" must be an integer greater than or equal to 1, "abc" given.'];
+        yield 'limit zero' => ['--limit', '0', 'Option "--limit" must be an integer greater than or equal to 1, "0" given.'];
+        yield 'limit float' => ['--limit', '1.5', 'Option "--limit" must be an integer greater than or equal to 1, "1.5" given.'];
+        yield 'offset negative' => ['--offset', '-1', 'Option "--offset" must be an integer greater than or equal to 0, "-1" given.'];
+        yield 'associations limit not a number' => ['--associations-limit', 'x', 'Option "--associations-limit" must be an integer greater than or equal to 0, "x" given.'];
+    }
+
+    public static function provideNonEntityMetadataNotQueryableCases(): Generator
+    {
+        yield 'mapped superclass' => ['isMappedSuperclass'];
+        yield 'embeddable' => ['isEmbeddedClass'];
     }
 
     private function createCommandTester(OrmEntityDataListCommand $ormEntityDataListCommand): CommandTester
