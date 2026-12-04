@@ -81,11 +81,12 @@ class OrmEntityDataListCommandTest extends TestCase
             ->willReturn($classMetadataFactory);
 
         $commandTester = $this->createCommandTester($this->command);
-        $exitCode = $commandTester->execute([
+        $input = [
             'entity' => 'Danilovl\\EntityDataListConsoleBundle\\Tests\\Mock\\UserMock',
             '--limit' => 10,
             '--offset' => 0,
-        ]);
+        ];
+        $exitCode = $commandTester->execute($input);
 
         $output = $commandTester->getDisplay();
 
@@ -104,9 +105,10 @@ class OrmEntityDataListCommandTest extends TestCase
 
         $commandTester = $this->createCommandTester($this->command);
 
-        $exitCode = $commandTester->execute([
+        $input = [
             'entity' => 'App\\Entity\\InvalidClass',
-        ]);
+        ];
+        $exitCode = $commandTester->execute($input);
 
         $output = $commandTester->getDisplay();
 
@@ -125,9 +127,10 @@ class OrmEntityDataListCommandTest extends TestCase
 
         $commandTester = $this->createCommandTester($this->command);
 
-        $exitCode = $commandTester->execute([
+        $input = [
             'entity' => 'Danilovl\\EntityDataListConsoleBundle\\Tests\\Mock\\UserMock',
-        ]);
+        ];
+        $exitCode = $commandTester->execute($input);
 
         $output = $commandTester->getDisplay();
 
@@ -143,14 +146,16 @@ class OrmEntityDataListCommandTest extends TestCase
     {
         $commandTester = $this->createCommandTester($this->command);
 
-        $exitCode = $commandTester->execute([
+        $input = [
             'entity' => UserMock::class,
             $option => $value,
-        ]);
+        ];
+        $exitCode = $commandTester->execute($input);
 
+        $expectedOutput = '[ERROR] ' . $expectedMessage;
         $this->assertEquals(Command::FAILURE, $exitCode);
         $this->assertSame(
-            '[ERROR] ' . $expectedMessage,
+            $expectedOutput,
             preg_replace('~\s+~', ' ', mb_trim($commandTester->getDisplay()))
         );
     }

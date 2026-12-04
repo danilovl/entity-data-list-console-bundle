@@ -54,7 +54,8 @@ class OrmEntityDataListCommand extends EntityDataListCommand
         foreach ($metadata->getIdentifierFieldNames() as $identifier) {
             $hasField = $metadata->hasField($identifier);
             if ($hasField) {
-                $queryBuilder->addOrderBy('e.' . $identifier, 'ASC');
+                $orderBy = 'e.' . $identifier;
+                $queryBuilder->addOrderBy($orderBy, 'ASC');
             }
         }
 

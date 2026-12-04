@@ -191,6 +191,7 @@ abstract class EntityDataListCommand extends Command
         foreach ($fields as $field) {
             $hasField = $metadata->hasField($field);
             $hasAssociation = $metadata->hasAssociation($field);
+
             if ($hasField) {
                 $value = $metadata->getFieldValue($entity, $field);
                 $row[] = $this->formatValue($value);

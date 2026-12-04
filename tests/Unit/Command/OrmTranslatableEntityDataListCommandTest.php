@@ -55,10 +55,11 @@ class OrmTranslatableEntityDataListCommandTest extends TestCase
         $container->method('get')->willReturn($listener);
 
         $commandTester = $this->createCommandTester($container);
-        $commandTester->execute([
+        $input = [
             'entity' => 'App\\Entity\\NotExist',
             '--locale' => 'cs_CZ',
-        ]);
+        ];
+        $commandTester->execute($input);
 
         $this->assertSame('cs_CZ', $listener->getListenerLocale());
         $this->assertSame('en', $listener->getDefaultLocale());
