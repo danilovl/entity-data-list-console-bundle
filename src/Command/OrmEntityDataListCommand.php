@@ -4,6 +4,7 @@ namespace Danilovl\EntityDataListConsoleBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\Mapping\ClassMetadata;
+use SortDirection;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 #[AsCommand('danilovl:entity-data-list:orm', 'Render the database data of an entity.')]
@@ -55,7 +56,7 @@ class OrmEntityDataListCommand extends EntityDataListCommand
             $hasField = $metadata->hasField($identifier);
             if ($hasField) {
                 $orderBy = 'e.' . $identifier;
-                $queryBuilder->addOrderBy($orderBy, 'ASC');
+                $queryBuilder->addOrderBy($orderBy, SortDirection::Ascending);
             }
         }
 

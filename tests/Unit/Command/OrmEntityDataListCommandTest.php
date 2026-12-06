@@ -13,6 +13,7 @@ use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use SortDirection;
 use Doctrine\ORM\{
     Query,
     QueryBuilder,
@@ -240,7 +241,7 @@ class OrmEntityDataListCommandTest extends TestCase
         $queryBuilder
             ->expects($this->once())
             ->method('addOrderBy')
-            ->with('e.id', 'ASC')
+            ->with('e.id', SortDirection::Ascending)
             ->willReturnSelf();
 
         $repository = $this->createStub(EntityRepository::class);
